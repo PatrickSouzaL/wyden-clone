@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="description" content="Passei Direto Student Portal Dashboard - Portal educacional moderno">
+  <title>Passei Direto Student Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+    * {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      overscroll-behavior: none;
+    }
+
+    .page-transition {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .page-hidden {
+      opacity: 0;
+      pointer-events: none;
+      position: absolute;
+      transform: translateY(12px);
+    }
+
+    .page-visible {
+      opacity: 1;
+      pointer-events: auto;
+      position: relative;
+      transform: translateY(0);
+    }
+
+    .card-expand-transition {
+      transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+      overflow: hidden;
+    }
+
+    .card-collapsed {
+      max-height: 0;
+      opacity: 0;
+    }
+
+    .card-expanded {
+      max-height: 600px;
+      opacity: 1;
+    }
+
+    .nav-item {
+      transition: color 0.2s ease, transform 0.15s ease;
+    }
+
+    .nav-item:active {
+      transform: scale(0.92);
+    }
+
+    .dropdown-content {
+      transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease, padding 0.35s ease;
+      overflow: hidden;
+    }
+
+    .dropdown-closed {
+      max-height: 0;
+      opacity: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+
+    .dropdown-open {
+      max-height: 200px;
+      opacity: 1;
+    }
+
+    .chevron-rotate {
+      transition: transform 0.3s ease;
+    }
+
+    .chevron-rotated {
+      transform: rotate(180deg);
+    }
+
+    ::-webkit-scrollbar {
+      display: none;
+    }
+
+    * {
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+
+<body class="bg-neutral-50">
+
+  <!-- ==================== PAGE: DASHBOARD ==================== -->
+  <main id="page-dashboard" class="flex flex-col h-[100dvh] bg-neutral-50 page-transition page-visible">
+
+    <!-- Header -->
+    <header
+      class="bg-[#89005c] px-6 pb-6 pt-[calc(1.5rem+env(safe-area-inset-top))] flex flex-col gap-6 text-neutral-50">
+
+      <!-- User Greeting -->
+      <div class="flex justify-between items-start">
+        <div>
+          <p id="header-name" class="text-2xl font-semibold">Olá, Patrick</p>
+          <p id="header-course" class="text-base">Ciência da computação</p>
+        </div>
+        <div class="flex gap-3 items-center">
+          <!-- Notification Bell -->
+          <button
+            class="size-10 rounded-full text-white hover:bg-purple-800 flex items-center justify-center transition-colors">
+            <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+          </button>
+          <!-- Avatar -->
+          <div id="header-avatar"
+            class="size-10 ring-2 ring-neutral-50/20 rounded-full bg-purple-700 flex items-center justify-center text-sm font-medium text-white">
+            PL</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Scrollable Content -->
+    <div class="flex-1 overflow-y-auto p-4 flex flex-col gap-6 pb-24">
+
+      <!-- Overall Progress Card -->
+      <div class="bg-white rounded-xl border border-neutral-200 p-6 flex flex-col gap-4 shadow-sm">
+        <div class="flex justify-between items-center">
+          <p class="text-xl font-medium">52% Progresso no período</p>
+          <svg class="size-6 text-neutral-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </div>
+        <div class="h-2.5 bg-neutral-100 rounded-full overflow-hidden">
+          <div class="h-full bg-neutral-900 rounded-full w-[52%] transition-all duration-700"></div>
+        </div>
+      </div>
+
+      <!-- Disciplines Section -->
+      <div class="flex flex-col gap-4">
+        <h2 class="text-lg font-semibold text-neutral-900">Disciplinas em andamento</h2>
+        <div class="bg-white rounded-xl border border-neutral-200 p-6 flex flex-col gap-3 shadow-sm">
+          <div class="flex justify-between items-center">
+            <p class="text-base font-medium">Usina de projetos experimentais upx - ti 4</p>
+            <p class="text-sm text-neutral-500">0%</p>
+          </div>
+          <div class="h-1 bg-neutral-100 rounded-full">
+            <div class="h-full bg-neutral-300 w-0 rounded-full"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Renovação Section -->
+      <div class="flex flex-col gap-4">
+        <h2 class="text-lg font-semibold text-neutral-900">Minha renovação</h2>
+        <div id="renovacao-card" class="bg-white rounded-xl border border-neutral-200 shadow-sm cursor-pointer">
+          <div class="p-6 flex justify-between items-center" onclick="toggleRenovacao()">
+            <p class="text-base font-medium">Minha renovação</p>
+            <svg id="renovacao-chevron" class="size-6 text-neutral-400 chevron-rotate" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </div>
+          <div id="renovacao-content" class="dropdown-content dropdown-closed px-6">
+            <div class="border-t border-neutral-100 pt-4 pb-4">
+              <p class="text-sm text-neutral-600">Informações sobre sua renovação de matrícula aparecerão aqui.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Banner Card -->
+      <div class="bg-purple-700 p-0 overflow-hidden relative rounded-xl shadow-sm">
+        <div class="p-6 text-neutral-50 flex gap-4 items-center">
+          <div class="w-20 h-20 bg-purple-600 rounded-lg flex items-center justify-center flex-shrink-0">
+            <svg class="size-10 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+          </div>
+          <div class="flex-1 flex flex-col gap-3">
+            <p class="text-sm">Responda o quiz interativo sobre a Formação Socioemocional e teste seus conhecimentos.
+            </p>
+            <p class="text-xs font-semibold">No app, acesse: Menu de disciplinas > Formação socioemocional</p>
+          </div>
+        </div>
+        <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
+          <div class="w-2.5 h-2.5 bg-neutral-50 rounded-full"></div>
+          <div class="w-2.5 h-2.5 bg-neutral-400 rounded-full"></div>
+        </div>
+      </div>
+
+      <!-- Course Cards Section -->
+      <div class="flex flex-col gap-4">
+        <h2 class="text-lg font-semibold text-neutral-900">Meu curso</h2>
+        <div class="grid grid-cols-2 gap-4">
+          <!-- Disciplinas e avaliações -->
+          <div class="bg-white rounded-xl border border-neutral-200 p-6 flex flex-col gap-4 shadow-sm">
+            <div class="size-10 rounded-full bg-neutral-100 text-purple-700 flex items-center justify-center">
+              <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" />
+                <rect x="14" y="3" width="7" height="7" />
+                <rect x="14" y="14" width="7" height="7" />
+                <rect x="3" y="14" width="7" height="7" />
+              </svg>
+            </div>
+            <p class="text-base font-normal">Disciplinas e avaliações</p>
+          </div>
+          <!-- Calendário acadêmico -->
+          <div class="bg-white rounded-xl border border-neutral-200 p-6 flex flex-col gap-4 shadow-sm">
+            <div class="size-10 rounded-full bg-neutral-100 text-purple-700 flex items-center justify-center">
+              <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+                <path d="M8 14h.01" />
+                <path d="M12 14h.01" />
+                <path d="M16 14h.01" />
+                <path d="M8 18h.01" />
+                <path d="M12 18h.01" />
+                <path d="M16 18h.01" />
+              </svg>
+            </div>
+            <p class="text-base font-normal">Calendário acadêmico</p>
+          </div>
+          <!-- Notas e histórico -->
+          <div class="bg-white rounded-xl border border-neutral-200 p-6 flex flex-col gap-4 shadow-sm">
+            <div class="size-10 rounded-full bg-neutral-100 text-purple-700 flex items-center justify-center">
+              <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+                <polyline points="10 9 9 9 8 9" />
+              </svg>
+            </div>
+            <p class="text-base font-normal">Notas e histórico</p>
+          </div>
+          <!-- Minha renovação -->
+          <div class="bg-white rounded-xl border border-neutral-200 p-6 flex flex-col gap-4 shadow-sm">
+            <div class="size-10 rounded-full bg-neutral-100 text-purple-700 flex items-center justify-center">
+              <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+                <rect x="9" y="3" width="6" height="4" rx="1" />
+                <path d="m9 14 2 2 4-4" />
+              </svg>
+            </div>
+            <p class="text-base font-normal">Minha renovação</p>
+          </div>
+          <!-- Editar Cabeçalho -->
+          <div
+            class="bg-white rounded-xl border border-neutral-200 p-6 flex flex-col gap-4 shadow-sm cursor-pointer hover:bg-neutral-50 transition-colors"
+            onclick="openEditHeaderModal()">
+            <div class="size-10 rounded-full bg-neutral-100 text-[#89005c] flex items-center justify-center">
+              <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+              </svg>
+            </div>
+            <p class="text-base font-normal">Editar Cabeçalho</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Expand Button -->
+      <button
+        class="border border-purple-700 text-purple-700 w-full flex items-center justify-center gap-2 rounded-lg py-3 hover:bg-purple-50 transition-colors active:scale-[0.98]">
+        <svg class="size-5" stroke-width="2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+          <path d="M3 8V5a2 2 0 0 1 2-2h3" />
+          <path d="M21 16v3a2 2 0 0 1-2 2h-3" />
+          <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+        </svg>
+        <p>Expandir</p>
+      </button>
+
+    </div>
+  </main>
+
+  <!-- ==================== PAGE: PROFILE ==================== -->
+  <main id="page-profile" class="flex flex-col h-[100dvh] bg-neutral-50 page-transition page-hidden">
+
+    <!-- Profile Header -->
+    <header
+      class="bg-[#89005c] px-6 pb-20 pt-[calc(1.5rem+env(safe-area-inset-top))] flex flex-col items-center text-white rounded-b-3xl">
+
+      <h1 class="text-sm font-medium mb-4">Perfil</h1>
+      <div class="flex flex-col items-center">
+        <p class="text-xl font-bold tracking-widest text-pink-700">NEWTON PAIVA</p>
+        <p class="text-sm font-medium text-orange-500">wyden</p>
+      </div>
+    </header>
+
+    <!-- Scrollable Content -->
+    <div class="flex-1 overflow-y-auto px-4 -mt-14 pb-24">
+
+      <!-- Student ID Card -->
+      <div id="student-id-card"
+        class="bg-gradient-to-b from-[#3a0020] to-[#1a0010] border border-pink-300/30 rounded-3xl p-6 text-white shadow-xl flex flex-col gap-4">
+        <!-- ID Header - Always visible -->
+        <div class="flex items-start gap-4">
+          <div id="card-avatar"
+            class="size-14 bg-black/50 text-white rounded-full flex items-center justify-center text-lg font-medium flex-shrink-0">
+            PL</div>
+          <div class="flex flex-col gap-1">
+            <p id="card-name" class="text-lg">Paulo Souza</p>
+            <span id="status-badge"
+              class="bg-green-700 text-white text-xs px-2 py-0.5 rounded w-fit uppercase card-expand-transition card-expanded">ATIVO</span>
+          </div>
+        </div>
+
+        <!-- Expanded Section 1: CPF + Nascimento -->
+        <div id="expanded-1" class="card-expand-transition card-expanded">
+          <div class="flex justify-between border-t border-white/10 pt-4 mt-2">
+            <div>
+              <p class="text-xs font-semibold text-white/70">CPF</p>
+              <p id="card-cpf" class="text-sm">026.024.053-06</p>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-white/70">Nascimento</p>
+              <p id="card-nascimento" class="text-sm">07 Ago 1984</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Course Section - Always visible -->
+        <div class="flex flex-col gap-1 border-t border-white/10 pt-4">
+          <p class="text-xs font-semibold text-white/70">Curso</p>
+          <p id="card-curso" class="text-sm">Ciência da computação</p>
+        </div>
+
+        <!-- Expanded Section 2: Tipo + Modelo -->
+        <div id="expanded-2" class="card-expand-transition card-expanded">
+          <div class="flex gap-8 mt-2">
+            <div>
+              <p class="text-xs font-semibold text-white/70">Tipo de curso</p>
+              <p id="card-tipo" class="text-sm">Graduação</p>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-white/70">Modelo de ensino</p>
+              <p id="card-modelo" class="text-sm">Ao vivo</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Expanded Section 3: Campus -->
+        <div id="expanded-3" class="card-expand-transition card-expanded">
+          <div class="flex flex-col gap-1 mt-2">
+            <p class="text-xs font-semibold text-white/70">Campus</p>
+            <p id="card-campus" class="text-sm">Polo newton paiva - caiçaras - belo horizonte - mg</p>
+          </div>
+        </div>
+
+        <!-- ID Footer - Always visible -->
+        <div class="flex justify-between items-end border-t border-white/10 pt-4 mt-2">
+          <div>
+            <p class="text-xs font-semibold text-white/70">Validade</p>
+            <p id="card-validade" class="text-sm font-semibold">Dez 2026</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div>
+              <p class="text-xs font-semibold text-white/70">Matricula</p>
+              <p id="card-matricula" class="text-sm">2023 5107 7153</p>
+            </div>
+            <!-- Copy Icon -->
+            <svg onclick="copyMatricula()"
+              class="size-5 text-white/70 cursor-pointer hover:text-white transition-colors active:scale-90"
+              viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toggle Button -->
+      <button id="toggle-card-btn" onclick="toggleStudentCard()"
+        class="flex items-center justify-center gap-2 w-full mt-4 text-purple-800 font-medium py-3 hover:bg-purple-50 rounded-lg transition-colors active:scale-[0.98]">
+        <svg id="toggle-icon" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="4 14 10 14 10 20" />
+          <polyline points="20 10 14 10 14 4" />
+          <line x1="14" y1="10" x2="21" y2="3" />
+          <line x1="3" y1="21" x2="10" y2="14" />
+        </svg>
+        <span id="toggle-text">Recolher carteirinha</span>
+      </button>
+
+      <!-- Account Section -->
+      <section class="mt-8 flex flex-col gap-4">
+        <h2 class="text-lg text-neutral-900">Minha conta</h2>
+        <div class="bg-white border border-neutral-200 rounded-xl flex flex-col">
+          <div
+            class="p-4 border-b border-neutral-100 text-neutral-800 text-sm cursor-pointer hover:bg-neutral-50 transition-colors">
+            Meus dados</div>
+          <div
+            class="p-4 border-b border-neutral-100 text-neutral-800 text-sm cursor-pointer hover:bg-neutral-50 transition-colors">
+            Privacidade</div>
+          <div
+            class="p-4 border-b border-neutral-100 text-neutral-800 text-sm cursor-pointer hover:bg-neutral-50 transition-colors"
+            onclick="openEditCardModal()">Editar carteirinha</div>
+          <div class="p-4 text-neutral-800 text-sm cursor-pointer hover:bg-neutral-50 transition-colors">Envio de
+            documentação</div>
+        </div>
+      </section>
+
+      <!-- Logout Button -->
+      <button
+        class="w-full text-center text-purple-800 font-medium mt-8 py-3 hover:bg-purple-50 rounded-lg transition-colors active:scale-[0.98]">Sair</button>
+
+      <!-- App Version -->
+      <p class="text-center text-neutral-500 text-xs mt-4 mb-8">Versão do aplicativo 6.1.0</p>
+
+    </div>
+  </main>
+
+  <!-- ==================== BOTTOM NAVIGATION (Shared) ==================== -->
+  <nav id="bottom-nav"
+    class="fixed bottom-0 left-0 right-0 bg-neutral-50 px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] border-t border-neutral-100 flex justify-around items-center z-10">
+    <!-- Início -->
+    <div class="nav-item flex flex-col gap-1 items-center cursor-pointer" data-nav="dashboard"
+      onclick="switchPage('dashboard')">
+      <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+        <polyline points="9 22 9 12 15 12 15 22" />
+      </svg>
+      <p class="text-xs">Início</p>
+    </div>
+    <!-- Carreiras -->
+    <div class="nav-item flex flex-col gap-1 items-center cursor-pointer" data-nav="carreiras"
+      onclick="switchPage('carreiras')">
+      <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
+        <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
+        <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" />
+        <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
+      </svg>
+      <p class="text-xs">Carreiras</p>
+    </div>
+    <!-- Financeiro -->
+    <div class="nav-item flex flex-col gap-1 items-center cursor-pointer" data-nav="financeiro"
+      onclick="switchPage('financeiro')">
+      <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <line x1="12" y1="1" x2="12" y2="23" />
+        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+      </svg>
+      <p class="text-xs">Financeiro</p>
+    </div>
+    <!-- Suporte -->
+    <div class="nav-item flex flex-col gap-1 items-center cursor-pointer" data-nav="suporte"
+      onclick="switchPage('suporte')">
+      <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+        <line x1="12" y1="17" x2="12.01" y2="17" />
+      </svg>
+      <p class="text-xs">Suporte</p>
+    </div>
+    <!-- Perfil -->
+    <div class="nav-item flex flex-col gap-1 items-center cursor-pointer" data-nav="profile"
+      onclick="switchPage('profile')">
+      <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+        <circle cx="12" cy="7" r="4" />
+      </svg>
+      <p class="text-xs">Perfil</p>
+    </div>
+  </nav>
+
+  <!-- Modals -->
+  <div id="modal-overlay"
+    class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 opacity-0 transition-opacity">
+
+    <!-- Edit Header Modal -->
+    <div id="edit-header-modal"
+      class="bg-white rounded-2xl w-full max-w-md p-6 hidden flex-col gap-4 transform scale-95 transition-transform">
+      <div class="flex justify-between items-center mb-2">
+        <h3 class="text-xl font-semibold text-neutral-900">Editar Cabeçalho</h3>
+        <button onclick="closeModals()" class="text-neutral-400 hover:text-neutral-600"><svg class="size-6"
+            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg></button>
+      </div>
+      <div class="flex flex-col gap-3">
+        <label class="flex flex-col gap-1 text-sm text-neutral-700">
+          Nome
+          <input id="input-header-name" type="text"
+            class="border border-neutral-300 rounded-lg px-3 py-2 focus:outline-none focus:border-[#89005c] focus:ring-1 focus:ring-[#89005c]"
+            value="Patrick">
+        </label>
+        <label class="flex flex-col gap-1 text-sm text-neutral-700">
+          Curso
+          <input id="input-header-course" type="text"
+            class="border border-neutral-300 rounded-lg px-3 py-2 focus:outline-none focus:border-[#89005c] focus:ring-1 focus:ring-[#89005c]"
+            value="Ciência da computação">
+        </label>
+      </div>
+      <button onclick="saveHeader()"
+        class="mt-4 bg-[#89005c] text-white rounded-lg py-3 font-medium hover:bg-[#70004b] transition-colors">Salvar</button>
+    </div>
+
+    <!-- Edit Card Modal -->
+    <div id="edit-card-modal"
+      class="bg-white rounded-2xl w-full max-w-md p-6 hidden flex-col gap-4 transform scale-95 transition-transform max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-2">
+        <h3 class="text-xl font-semibold text-neutral-900">Editar Carteirinha</h3>
+        <button onclick="closeModals()" class="text-neutral-400 hover:text-neutral-600"><svg class="size-6"
+            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg></button>
+      </div>
+      <div class="flex flex-col gap-3">
+        <label class="flex flex-col gap-1 text-sm text-neutral-700">
+          Nome Completo
+          <input id="input-card-name" type="text"
+            class="border border-neutral-300 rounded-lg px-3 py-2 focus:outline-none focus:border-[#89005c] focus:ring-1 focus:ring-[#89005c]"
+            value="Patrick De Souza Lima">
+        </label>
+        <label class="flex flex-col gap-1 text-sm text-neutral-700">
+          CPF
+          <input id="input-card-cpf" type="text"
+            class="border border-neutral-300 rounded-lg px-3 py-2 focus:outline-none focus:border-[#89005c] focus:ring-1 focus:ring-[#89005c]"
+            value="018.303.366-30">
+        </label>
+        <label class="flex flex-col gap-1 text-sm text-neutral-700">
+          Nascimento
+          <input id="input-card-nasc" type="text"
+            class="border border-neutral-300 rounded-lg px-3 py-2 focus:outline-none focus:border-[#89005c] focus:ring-1 focus:ring-[#89005c]"
+            value="27 Jun 2004">
+        </label>
+        <label class="flex flex-col gap-1 text-sm text-neutral-700">
+          Curso
+          <input id="input-card-curso" type="text"
+            class="border border-neutral-300 rounded-lg px-3 py-2 focus:outline-none focus:border-[#89005c] focus:ring-1 focus:ring-[#89005c]"
+            value="Ciência da computação">
+        </label>
+        <label class="flex flex-col gap-1 text-sm text-neutral-700">
+          Status
+          <select id="input-card-status"
+            class="border border-neutral-300 rounded-lg px-3 py-2 focus:outline-none focus:border-[#89005c] focus:ring-1 focus:ring-[#89005c]">
+            <option value="ATIVO">ATIVO</option>
+            <option value="TRANCADO">TRANCADO</option>
+            <option value="CONCLUÍDO">CONCLUÍDO</option>
+          </select>
+        </label>
+        <div class="flex gap-3">
+          <label class="flex flex-col gap-1 text-sm text-neutral-700 w-1/2">
+            Tipo de curso
+            <input id="input-card-tipo" type="text"
+              class="border border-neutral-300 rounded-lg px-3 py-2 focus:outline-none focus:border-[#89005c] focus:ring-1 focus:ring-[#89005c]"
+              value="Graduação">
+          </label>
+          <label class="flex flex-col gap-1 text-sm text-neutral-700 w-1/2">
+            Modelo de ensino
+            <input id="input-card-modelo" type="text"
+              class="border border-neutral-300 rounded-lg px-3 py-2 focus:outline-none focus:border-[#89005c] focus:ring-1 focus:ring-[#89005c]"
+              value="Ao vivo">
+          </label>
+        </div>
+        <label class="flex flex-col gap-1 text-sm text-neutral-700">
+          Campus
+          <input id="input-card-campus" type="text"
+            class="border border-neutral-300 rounded-lg px-3 py-2 focus:outline-none focus:border-[#89005c] focus:ring-1 focus:ring-[#89005c]"
+            value="Polo newton paiva - caiçaras - belo horizonte - mg">
+        </label>
+        <label class="flex flex-col gap-1 text-sm text-neutral-700">
+          Matrícula
+          <input id="input-card-matricula" type="text"
+            class="border border-neutral-300 rounded-lg px-3 py-2 focus:outline-none focus:border-[#89005c] focus:ring-1 focus:ring-[#89005c]"
+            value="2023 5107 7153">
+        </label>
+      </div>
+      <button onclick="saveCard()"
+        class="mt-4 bg-[#89005c] text-white rounded-lg py-3 font-medium hover:bg-[#70004b] transition-colors">Salvar</button>
+    </div>
+  </div>
+
+  <script>
+    // ===== State =====
+    let currentPage = 'dashboard';
+    let cardExpanded = true;
+    let renovacaoOpen = false;
+
+    // ===== Page Navigation =====
+    function switchPage(page) {
+      // Only dashboard and profile have actual pages
+      const validPages = ['dashboard', 'profile'];
+      const targetPage = validPages.includes(page) ? page : 'dashboard';
+
+      if (currentPage === targetPage && validPages.includes(page)) return;
+
+      // Hide all pages
+      document.getElementById('page-dashboard').className = 'flex flex-col h-[100dvh] bg-neutral-50 page-transition page-hidden';
+      document.getElementById('page-profile').className = 'flex flex-col h-[100dvh] bg-neutral-50 page-transition page-hidden';
+
+      // Show target page
+      setTimeout(() => {
+        document.getElementById('page-' + targetPage).className = 'flex flex-col h-[100dvh] bg-neutral-50 page-transition page-visible';
+      }, 50);
+
+      currentPage = targetPage;
+
+      // Update nav colors
+      updateNavColors(page);
+
+      // Update nav background
+      const nav = document.getElementById('bottom-nav');
+      if (targetPage === 'profile') {
+        nav.className = 'fixed bottom-0 left-0 right-0 bg-white px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] border-t border-neutral-200 flex justify-around items-center z-10';
+      } else {
+        nav.className = 'fixed bottom-0 left-0 right-0 bg-neutral-50 px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] border-t border-neutral-100 flex justify-around items-center z-10';
+      }
+    }
+
+    function updateNavColors(activePage) {
+      const navItems = document.querySelectorAll('[data-nav]');
+      navItems.forEach(item => {
+        const navName = item.getAttribute('data-nav');
+        const isActive = navName === activePage;
+        if (isActive) {
+          if (activePage === 'profile') {
+            item.className = 'nav-item flex flex-col gap-1 items-center cursor-pointer text-purple-800';
+          } else {
+            item.className = 'nav-item flex flex-col gap-1 items-center cursor-pointer text-purple-700';
+          }
+          const text = item.querySelector('p');
+          if (text) text.className = 'text-xs font-semibold';
+        } else {
+          if (activePage === 'profile') {
+            item.className = 'nav-item flex flex-col gap-1 items-center cursor-pointer text-neutral-400';
+          } else {
+            item.className = 'nav-item flex flex-col gap-1 items-center cursor-pointer text-neutral-500 hover:text-purple-700';
+          }
+          const text = item.querySelector('p');
+          if (text) text.className = 'text-xs';
+        }
+      });
+    }
+
+    // ===== Student Card Toggle =====
+    function toggleStudentCard() {
+      const sections = ['expanded-1', 'expanded-2', 'expanded-3'];
+      const badge = document.getElementById('status-badge');
+      const toggleText = document.getElementById('toggle-text');
+      const toggleIcon = document.getElementById('toggle-icon');
+
+      cardExpanded = !cardExpanded;
+
+      sections.forEach(id => {
+        const el = document.getElementById(id);
+        if (cardExpanded) {
+          el.classList.remove('card-collapsed');
+          el.classList.add('card-expanded');
+        } else {
+          el.classList.remove('card-expanded');
+          el.classList.add('card-collapsed');
+        }
+      });
+
+      if (cardExpanded) {
+        badge.classList.remove('card-collapsed');
+        badge.classList.add('card-expanded');
+        toggleText.textContent = 'Recolher carteirinha';
+        toggleIcon.innerHTML = '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/>';
+      } else {
+        badge.classList.remove('card-expanded');
+        badge.classList.add('card-collapsed');
+        toggleText.textContent = 'Expandir carteirinha';
+        toggleIcon.innerHTML = '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>';
+      }
+    }
+
+    // ===== Renovação Dropdown =====
+    function toggleRenovacao() {
+      const content = document.getElementById('renovacao-content');
+      const chevron = document.getElementById('renovacao-chevron');
+      renovacaoOpen = !renovacaoOpen;
+
+      if (renovacaoOpen) {
+        content.classList.remove('dropdown-closed');
+        content.classList.add('dropdown-open');
+        chevron.classList.add('chevron-rotated');
+      } else {
+        content.classList.remove('dropdown-open');
+        content.classList.add('dropdown-closed');
+        chevron.classList.remove('chevron-rotated');
+      }
+    }
+
+    // ===== Copy Matricula =====
+    function copyMatricula() {
+      const text = document.getElementById('card-matricula').innerText;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => {
+          showCopyFeedback();
+        }).catch(() => {
+          fallbackCopy(text);
+        });
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showCopyFeedback();
+    }
+
+    function showCopyFeedback() {
+      const toast = document.createElement('div');
+      toast.textContent = 'Matrícula copiada!';
+      toast.className = 'fixed top-8 left-1/2 -translate-x-1/2 bg-neutral-900 text-white text-sm px-4 py-2 rounded-lg shadow-lg z-50';
+      toast.style.transition = 'opacity 0.3s ease';
+      document.body.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 1500);
+    }
+
+    // ===== Edit Modals Logic =====
+    function openEditHeaderModal() {
+      document.getElementById('modal-overlay').classList.remove('hidden');
+      document.getElementById('modal-overlay').classList.add('flex');
+      document.getElementById('edit-header-modal').classList.remove('hidden');
+      document.getElementById('edit-header-modal').classList.add('flex');
+      setTimeout(() => {
+        document.getElementById('modal-overlay').classList.remove('opacity-0');
+        document.getElementById('edit-header-modal').classList.remove('scale-95');
+      }, 10);
+
+      const greeting = document.getElementById('header-name').innerText;
+      document.getElementById('input-header-name').value = greeting.replace('Olá, ', '');
+      document.getElementById('input-header-course').value = document.getElementById('header-course').innerText;
+    }
+
+    function openEditCardModal() {
+      document.getElementById('modal-overlay').classList.remove('hidden');
+      document.getElementById('modal-overlay').classList.add('flex');
+      document.getElementById('edit-card-modal').classList.remove('hidden');
+      document.getElementById('edit-card-modal').classList.add('flex');
+      setTimeout(() => {
+        document.getElementById('modal-overlay').classList.remove('opacity-0');
+        document.getElementById('edit-card-modal').classList.remove('scale-95');
+      }, 10);
+
+      document.getElementById('input-card-name').value = document.getElementById('card-name').innerText;
+      document.getElementById('input-card-status').value = document.getElementById('status-badge').innerText;
+      document.getElementById('input-card-cpf').value = document.getElementById('card-cpf').innerText;
+      document.getElementById('input-card-nasc').value = document.getElementById('card-nascimento').innerText;
+      document.getElementById('input-card-curso').value = document.getElementById('card-curso').innerText;
+      document.getElementById('input-card-tipo').value = document.getElementById('card-tipo').innerText;
+      document.getElementById('input-card-modelo').value = document.getElementById('card-modelo').innerText;
+      document.getElementById('input-card-campus').value = document.getElementById('card-campus').innerText;
+      document.getElementById('input-card-matricula').value = document.getElementById('card-matricula').innerText;
+    }
+
+    function closeModals() {
+      document.getElementById('modal-overlay').classList.add('opacity-0');
+      document.getElementById('edit-header-modal').classList.add('scale-95');
+      document.getElementById('edit-card-modal').classList.add('scale-95');
+      setTimeout(() => {
+        document.getElementById('modal-overlay').classList.add('hidden');
+        document.getElementById('modal-overlay').classList.remove('flex');
+        document.getElementById('edit-header-modal').classList.add('hidden');
+        document.getElementById('edit-header-modal').classList.remove('flex');
+        document.getElementById('edit-card-modal').classList.add('hidden');
+        document.getElementById('edit-card-modal').classList.remove('flex');
+      }, 200);
+    }
+
+    function getInitials(name) {
+      const parts = name.trim().split(' ').filter(p => p.length > 0 && !['de', 'da', 'do', 'das', 'dos'].includes(p.toLowerCase()));
+      if (parts.length >= 2) {
+        return (parts[0][0] + parts[1][0]).toUpperCase();
+      } else if (parts.length === 1) {
+        return parts[0].substring(0, 2).toUpperCase();
+      }
+      return "XX";
+    }
+
+    function saveHeader() {
+      const name = document.getElementById('input-header-name').value;
+      const course = document.getElementById('input-header-course').value;
+
+      document.getElementById('header-name').innerText = 'Olá, ' + name;
+      document.getElementById('header-course').innerText = course;
+
+      const initials = getInitials(name);
+      document.getElementById('header-avatar').innerText = initials;
+
+      closeModals();
+    }
+
+    function saveCard() {
+      const name = document.getElementById('input-card-name').value;
+      document.getElementById('card-name').innerText = name;
+
+      const initials = getInitials(name);
+      document.getElementById('card-avatar').innerText = initials;
+
+      const statusValue = document.getElementById('input-card-status').value;
+      document.getElementById('status-badge').innerText = statusValue;
+
+      let badgeColor = "bg-neutral-600";
+      if (statusValue === "ATIVO") badgeColor = "bg-green-700";
+      else if (statusValue === "TRANCADO") badgeColor = "bg-yellow-600";
+
+      document.getElementById('status-badge').className = badgeColor + " text-white text-xs px-2 py-0.5 rounded w-fit uppercase card-expand-transition " + (cardExpanded ? "card-expanded" : "card-collapsed");
+
+      document.getElementById('card-cpf').innerText = document.getElementById('input-card-cpf').value;
+      document.getElementById('card-nascimento').innerText = document.getElementById('input-card-nasc').value;
+      document.getElementById('card-curso').innerText = document.getElementById('input-card-curso').value;
+      document.getElementById('card-tipo').innerText = document.getElementById('input-card-tipo').value;
+      document.getElementById('card-modelo').innerText = document.getElementById('input-card-modelo').value;
+      document.getElementById('card-campus').innerText = document.getElementById('input-card-campus').value;
+      document.getElementById('card-matricula').innerText = document.getElementById('input-card-matricula').value;
+
+      closeModals();
+    }
+
+    // ===== Initialize =====
+    updateNavColors('dashboard');
+    document.getElementById('card-validade').innerText = 'Dez ' + new Date().getFullYear();
+  </script>
+
+</body>
+
+</html>
